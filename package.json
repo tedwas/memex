@@ -1,0 +1,30 @@
+{
+  "name": "memex",
+  "version": "0.1.0",
+  "description": "A local knowledge system over your own workplace data \u2014 synced to SQLite, exported as markdown, searched on-device. Nothing leaves the machine.",
+  "license": "MIT",
+  "author": "Ted Wasserman",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/tedwas/memex.git"
+  },
+  "private": true,
+  "packageManager": "pnpm@11.17.0",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "build": "TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1 turbo run build",
+    "typecheck": "TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1 turbo run typecheck",
+    "test": "TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1 turbo run test",
+    "test:one": "pnpm --filter workers exec node --import tsx --test",
+    "bootstrap": "TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1 turbo run build --filter=@memex/shared --output-logs=errors-only && pnpm --filter workers exec tsx src/index.ts setup",
+    "dev:web": "TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1 turbo run build --filter=@memex/shared --output-logs=errors-only && pnpm --filter web dev",
+    "sync": "TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1 turbo run build --filter=@memex/shared --output-logs=errors-only && pnpm --filter workers exec tsx src/index.ts",
+    "sync:all": "TURBO_TELEMETRY_DISABLED=1 NEXT_TELEMETRY_DISABLED=1 turbo run build --filter=@memex/shared --output-logs=errors-only && pnpm --filter workers exec tsx src/index.ts all"
+  },
+  "devDependencies": {
+    "turbo": "2.10.7",
+    "typescript": "5.9.3"
+  }
+}

@@ -1,0 +1,24 @@
+{
+  "//": "Clients, partners and initiatives you track. Both lists may be empty — an empty registry simply turns off entity expansion and workstream tagging, which is the right behaviour until you know what you care about. Replace the examples below with your own.",
+
+  "//clients": "External parties. `aliases` catch the short forms people actually type in email and chat.",
+  "clients": [
+    { "name": "Northwind Trading", "aliases": ["Northwind", "NWT"] },
+    { "name": "Contoso", "aliases": [] }
+  ],
+
+  "//initiatives": "Your projects and programmes. `aliases` are alternative names used when expanding a query. `keywords` are the terms that tag a document as belonging to the initiative — omit it and the name plus aliases are used, which is usually what you want.",
+  "initiatives": [
+    {
+      "slug": "billing-replatform",
+      "name": "Billing Replatform",
+      "aliases": ["Billing V2"],
+      "keywords": ["billing replatform", "billing v2", "invoicing rewrite"]
+    },
+    {
+      "slug": "onboarding-revamp",
+      "name": "Onboarding Revamp",
+      "aliases": ["Onboarding Project"]
+    }
+  ]
+}

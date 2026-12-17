@@ -1,0 +1,37 @@
+{
+  "$schema": "https://turbo.build/schema.json",
+  "globalEnv": ["NODE_ENV"],
+  "tasks": {
+    "build": {
+      "dependsOn": ["^build"],
+      "outputs": ["dist/**", ".next/**", "!.next/cache/**"]
+    },
+    "typecheck": {
+      "dependsOn": ["^build"]
+    },
+    // The web tsconfig includes .next/types/**/*.ts, which `next build`
+    // generates. Without its OWN build as a dependency, turbo was free to run
+    // this in parallel with it and typecheck failed with four TS6053
+    // "file not found" errors — but only on a clean tree, because an earlier
+    // build's leftover .next made it pass everywhere else.
+    "web#typecheck": {
+      "dependsOn": ["^build", "build"]
+    },
+    "test": {
+      "dependsOn": ["^build"],
+      // The workers suite asserts against profiles/query/settings.json and
+      // profiles/query/query.sh, which live outside any package. Without naming
+      // them here, weakening the query profile left `pnpm test` passing
+      // FULL TURBO from cache — the one test written to stop exactly that.
+      "inputs": [
+        "$TURBO_DEFAULT$",
+        "../../profiles/query/settings.json",
+        "../../profiles/query/query.sh"
+      ]
+    },
+    "dev": {
+      "cache": false,
+      "persistent": true
+    }
+  }
+}

@@ -1,0 +1,44 @@
+[
+  {
+    "name": "Ada Okafor",
+    "email": "ada.okafor@example.com",
+    "role": "Director of Engineering",
+    "executive": false,
+    "department": "Engineering",
+    "reportsTo": "Priya Raman",
+    "manages": ["Sam Whitfield"],
+    "initiatives": ["Billing Replatform"],
+    "expertise": ["payments", "service migration"],
+    "chatSpaces": ["Billing Replatform"],
+    "recentTopics": ["invoice reconciliation"],
+    "qmdQueryHints": ["Ada billing migration"]
+  },
+  {
+    "name": "Priya Raman",
+    "email": "priya.raman@example.com",
+    "role": "VP Engineering",
+    "executive": true,
+    "department": "Engineering",
+    "reportsTo": null,
+    "manages": ["Ada Okafor"],
+    "initiatives": [],
+    "expertise": [],
+    "chatSpaces": [],
+    "recentTopics": [],
+    "qmdQueryHints": []
+  },
+  {
+    "name": "Sam Whitfield",
+    "email": "sam.whitfield@example.com",
+    "role": "Senior Engineer",
+    "executive": false,
+    "department": "Engineering",
+    "reportsTo": "Ada Okafor",
+    "manages": [],
+    "initiatives": ["Onboarding Revamp"],
+    "expertise": ["frontend"],
+    "chatSpaces": ["Onboarding Revamp"],
+    "recentTopics": [],
+    "qmdQueryHints": []
+  }
+]

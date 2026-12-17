@@ -1,0 +1,68 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Least privilege: this workflow only ever reads the checkout. On a public repo
+# the job would otherwise inherit whatever the repo or org default grants.
+permissions:
+  contents: read
+
+# A new push to the same branch makes the in-flight run pointless.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    # macOS because that is the only platform this supports: credential storage
+    # is the Keychain. Running CI on Linux would check a configuration nobody
+    # can actually run.
+    runs-on: macos-latest
+
+    steps:
+      # Pinned to commit SHAs, not tags. A tag is a mutable ref: whoever can
+      # move `v4` runs their code in this job, with the repo checked out. The
+      # trailing comment is the tag each SHA was `v4` at the time of pinning —
+      # update both together, and read the diff before you do.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - uses: pnpm/action-setup@b906affcce14559ad1aafd4ab0e942779e9f58b1 # v4
+
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+          cache: pnpm
+
+      # Before install: it is the cheapest check in the job and needs nothing
+      # but the checkout. Last, it only ran when install, typecheck, test and
+      # build had all passed, so a shell syntax error was invisible on any PR
+      # that also failed a test.
+      - name: Shell scripts parse
+        run: for f in scripts/*.sh profiles/query/query.sh; do bash -n "$f"; done
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm typecheck
+
+      - name: Test
+        run: |
+          set -o pipefail
+          pnpm test 2>&1 | tee test-output.log
+
+      - name: Fail if the test globs stopped matching
+        # `node --test` exits 0 when its glob matches nothing, so a rename that
+        # moved tests out of src/ -- or a package whose `test` script quietly
+        # stopped finding them -- would go green having run nothing at all.
+        # The floor only has to be under the real count and above zero.
+        run: |
+          total=$(grep -hoE '# pass [0-9]+' test-output.log | awk '{s+=$3} END {print s+0}')
+          echo "passing tests: $total"
+          if [ "$total" -lt 400 ]; then
+            echo "::error::expected at least 400 passing tests, saw $total"
+            exit 1
+          fi
+
+      - run: pnpm build

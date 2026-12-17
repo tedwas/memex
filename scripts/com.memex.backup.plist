@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<!--
+  Daily backup at 12:00. Install with scripts/install-backup-agent.sh, which
+  rewrites the repo-path placeholder below to this clone's real path. launchd
+  expands neither ~ nor $HOME nor a relative path in any of these keys, so the
+  location has to be baked in at install time rather than assumed to be
+  ~/memex — a clone anywhere else would otherwise fail silently once a day.
+
+  Midday deliberately, not end of day: the job only runs with the lid open, and
+  an evening slot lands during the commute home. A missed calendar interval is
+  not skipped — launchd fires it once on wake — but that means an 18:30 job on a
+  closed laptop runs at whatever hour the lid next opens, which is worse than
+  simply picking a time the machine is reliably awake.
+-->
+<plist version="1.0">
+<dict>
+  <key>Label</key>
+  <string>com.memex.backup</string>
+
+  <key>ProgramArguments</key>
+  <array>
+    <string>__REPO__/scripts/backup.sh</string>
+  </array>
+
+  <key>StartCalendarInterval</key>
+  <dict>
+    <key>Hour</key><integer>12</integer>
+    <key>Minute</key><integer>0</integer>
+  </dict>
+
+  <key>WorkingDirectory</key>
+  <string>__REPO__</string>
+
+  <key>StandardOutPath</key>
+  <string>__REPO__/data/backup.log</string>
+  <key>StandardErrorPath</key>
+  <string>__REPO__/data/backup.log</string>
+
+  <key>ProcessType</key>
+  <string>Background</string>
+  <key>LowPriorityIO</key>
+  <true/>
+</dict>
+</plist>

@@ -1,0 +1,51 @@
+{
+  "//": "Written by `pnpm bootstrap`, and safe to edit by hand afterwards — it is re-read on every run. Identity is the one block that must be filled in; everything else has a working default.",
+  "identity": {
+    "//": "Your name, work email, and your organisation's email domain. `domain` decides who counts as a colleague rather than an external party; leave it blank to derive it from the email.",
+    "name": "",
+    "email": "",
+    "domain": ""
+  },
+  "timezone": "UTC",
+  "//retention": "Age-based retention, in years. Enforced at ingest: agents clamp their cursor floor to the horizon, so out-of-window content is never fetched rather than fetched and later deleted. `retentionYearsBySource` is MERGED over the built-in defaults, not substituted for them, so setting one source here leaves the others at their defaults — including google-drive at 3. To put a source back on the global `retentionYears`, write null for it (google-drive: null) — REMOVING the key does not work, because the default is merged back in. That matters when you widen `retentionYears`: raising it to 5 and leaving this map empty keeps google-drive at 3, and `purge --commit` then deletes Drive documents between 3 and 5 years old. `purge` warns when a source is narrower than the global, and REFUSES `--commit` until you say what you meant — write the source's own number here to confirm it, or null to put it back on the global. This map ships EMPTY on purpose: a key here means a human typed it, which is how `purge` tells \"I meant 3\" from \"I never looked\".",
+  "retentionYears": 2,
+  "retentionYearsBySource": {},
+  "//retentionExemptSources": "UNION-ed with the built-in default, not substituted: adding a source here cannot accidentally un-exempt `notes`, which is the one source that cannot be re-fetched from Google.",
+  "retentionExemptSources": [
+    "notes"
+  ],
+  "//meetingAnnouncementDomains": "Domains whose 'your recording is ready' mail may be joined to a meeting. google.com and its subdomains, and your own domain, are always trusted and need no entry here. Add third-party recorders. Entries here are UNIONed with the built-in default, so adding yours does not drop gong.io.",
+  "meetingAnnouncementDomains": [
+    "gong.io"
+  ],
+  "//backup": "Whether you agreed to track your gitignored data files lives in data/backup-policy.json, NOT here. That file is tracked in git on purpose, because this one is gitignored: storing the answer here meant answering `no` kept the answer out of the bundle, so a machine rebuilt from that bundle came back as though nobody had ever answered and the backup tracked the files anyway.",
+  "drive": {
+    "//": "ALLOWLIST, not a blocklist. Blocklisting cannot keep up: on one real corpus a shared drive holding uploaded software archives produced 15,971 octet-stream blobs, 10,274 Windows executables, 1,707 installers, 1,370 CAB archives and 1,110 fonts, none of which carry searchable meaning. Only these types are fetched.",
+    "includeMimeTypes": [
+      "application/vnd.google-apps.document",
+      "application/vnd.google-apps.spreadsheet",
+      "application/vnd.google-apps.presentation",
+      "application/pdf",
+      "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+      "application/vnd.openxmlformats-officedocument.presentationml.presentation",
+      "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet"
+    ],
+    "//titles": "Machine-generated files, regenerated daily and near-identical, pollute ranking rather than adding recall. Case-insensitive regex against the title. Add your own report prefixes here.",
+    "excludeTitlePatterns": [],
+    "//concurrency": "Parallel Google Docs text fetches. Serial fetching is the usual throughput bottleneck on a first sync.",
+    "docsConcurrency": 8
+  },
+  "privacy": {
+    "//": "Do not request document access from executives outside your own management chain. Asking your manager or skip-level is normal; asking the CEO for their meeting notes is not. Executives are whoever is marked `executive: true` in the people graph.",
+    "excludeExecutivesFromAccessRequests": true,
+    "//executive": "Case-insensitive regex, as a string, matched against a person's directory job title to mark them an executive. Directories differ — some suffix a leadership-team tag, most just use the title — so change this if yours spells titles differently. An empty string turns the inference off and leaves the `executive` flag to the people graph alone.",
+    "executiveTitlePattern": "\\b(C[EFIMOPRST]O|Chief|President|[ES]?VP)\\b",
+    "//chain": "How many levels up your management chain still count as 'your own chain' and stay requestable.",
+    "managementChainDepth": 2,
+    "//always": "Manual overrides by email, applied after the rules above.",
+    "neverRequestFrom": [],
+    "alwaysRequestFrom": [],
+    "//calendars": "Other people's PERSONAL calendars are excluded. Team and shared calendars are the value — meetings you can attend but are not an attendee of. An individual's personal calendar is mostly their private 1:1s: syncing one colleague pulled 375 two-person meetings the user was not part of into a searchable corpus. Having access is not the same as indexing it. The test is on the calendar id's DOMAIN only, with no check on its local part: any id containing group.calendar.google.com is kept as a team calendar (the generated ones look like c_<hex>@group.calendar.google.com, but the c_ prefix is not what is matched), as is any id containing resource.calendar.google.com (rooms and equipment) or ending in @import.calendar.google.com (a subscribed feed). Everything else holding an @ is read as a person's address and skipped while this is false.",
+    "syncOtherPeoplesPersonalCalendars": false
+  }
+}
